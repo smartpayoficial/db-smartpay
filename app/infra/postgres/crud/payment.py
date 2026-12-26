@@ -2,7 +2,9 @@ from datetime import datetime, timezone
 from typing import List, Optional
 from uuid import UUID
 
-from app.infra.postgres.crud.base import CRUDBase
+from tortoise.expressions import Q
+
+from app.infra.postgres.crud.base import CRUDBase, paginate
 from app.infra.postgres.models.payment import Payment
 from app.schemas.payment import PaymentCreate, PaymentUpdate
 
@@ -30,9 +32,10 @@ class CRUDPayment(CRUDBase[Payment, PaymentCreate, PaymentUpdate]):
         self,
         *,
         skip: int = 0,
-        limit: int = 100,
+        limit: Optional[int] = None,
         payload: Optional[dict] = None,
         plan_id: Optional[UUID] = None,
+        store_id: Optional[UUID] = None,
     ) -> List[Payment]:
         import logging
 
@@ -53,7 +56,14 @@ class CRUDPayment(CRUDBase[Payment, PaymentCreate, PaymentUpdate]):
         elif plan_id:
             query = query.filter(plan_id=plan_id)
 
-        query = query.offset(skip).limit(limit)
+        # La tienda se filtra en la consulta: hacerlo después de limitar oculta pagos
+        if store_id:
+            query = query.filter(
+                Q(plan__user__store_id=store_id) | Q(plan__vendor__store_id=store_id)
+            )
+
+        # Orden ascendente: el panel toma el primer pago como cuota inicial
+        query = paginate(query.order_by("date", "payment_id"), skip, limit)
 
         try:
             results = await query.prefetch_related(
@@ -64,7 +74,6 @@ class CRUDPayment(CRUDBase[Payment, PaymentCreate, PaymentUpdate]):
                 "plan__vendor__role",
                 "plan__device",
                 "plan__television",
-                "plan__payments",
                 "device",
                 "device__enrolment",
                 "device__enrolment__user",
@@ -76,14 +85,6 @@ class CRUDPayment(CRUDBase[Payment, PaymentCreate, PaymentUpdate]):
                 "television__enrolment__user",
                 "television__enrolment__vendor",
             )
-            # Ensure reverse relation 'plan.payments' is a concrete list for Pydantic
-            try:
-                for r in results:
-                    if r.plan:
-                        r.plan.payments = await r.plan.payments.all()
-            except Exception:
-                # If coercion fails, still return results; response building may handle it elsewhere
-                pass
             return results
         except Exception as e:
             logger.error(f"Error al hacer prefetch_related: {str(e)}")

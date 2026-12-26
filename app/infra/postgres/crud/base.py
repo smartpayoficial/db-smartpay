@@ -5,6 +5,15 @@ from app.schemas.general import CreateSchemaType, ModelType, UpdateSchemaType
 IdType = TypeVar("IdType")
 
 
+def paginate(query, skip: int = 0, limit: Optional[int] = None):
+    """Aplica skip/limit; sin limit devuelve todos los registros."""
+    if skip:
+        query = query.offset(skip)
+    if limit is not None:
+        query = query.limit(limit)
+    return query
+
+
 class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):  # type: ignore
     def __init__(self, *, model: Type[ModelType]) -> None:
         self.model = model
@@ -26,7 +35,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):  # type:
         self,
         *,
         skip: int = 0,
-        limit: int = 100,
+        limit: Optional[int] = None,
         payload: Dict[str, Any] = {},
         prefetch_fields: Optional[List[str]] = None,
         order_by: Optional[List[str]] = None,
@@ -43,7 +52,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):  # type:
         elif hasattr(self.model, "initial_date"):
             query = query.order_by("-initial_date")
 
-        return await query.offset(skip).limit(limit).all()
+        return await paginate(query, skip, limit)
 
     async def create(self, *, obj_in: CreateSchemaType) -> ModelType:
         # Manejar tanto objetos Pydantic como diccionarios

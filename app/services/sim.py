@@ -18,7 +18,7 @@ class SimService:
         return sims[0] if sims else None
 
     async def get_by_device_id(
-        self, *, device_id: UUID, skip: int = 0, limit: int = 100
+        self, *, device_id: UUID, skip: int = 0, limit: Optional[int] = None
     ) -> List[Sim]:
         return await crud_sim.get_all(
             payload={"device_id": device_id}, skip=skip, limit=limit
@@ -28,7 +28,7 @@ class SimService:
         sims = await crud_sim.get_all(payload={"icc_id": icc_id}, limit=1)
         return sims[0] if sims else None
 
-    async def get_all(self, *, skip: int = 0, limit: int = 100) -> List[Sim]:
+    async def get_all(self, *, skip: int = 0, limit: Optional[int] = None) -> List[Sim]:
         return await crud_sim.get_all(skip=skip, limit=limit)
 
     async def create(self, *, obj_in: SimCreate) -> Sim:

@@ -28,7 +28,7 @@ async def get_all_users(
     name: Optional[str] = Query(None, description="Filtrar por nombre o apellido del usuario"),
     store_id: Optional[UUID] = Query(None, description="Filtrar por ID de tienda"),
     skip: int = 0,
-    limit: int = 100,
+    limit: Optional[int] = None,
 ):
     """Obtiene todos los usuarios con sus roles resueltos. Permite filtrar y paginar."""
     payload = {}
@@ -139,7 +139,7 @@ async def get_users_by_store(
     request: Request,
     store_id: UUID,
     skip: int = 0,
-    limit: int = 100,
+    limit: Optional[int] = None,
 ) -> List[UserOut]:
     """
     Obtiene todos los usuarios asociados a una tienda específica.

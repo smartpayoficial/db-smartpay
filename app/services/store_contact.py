@@ -1,3 +1,4 @@
+from typing import Optional
 from jsonschema import validate
 from jsonschema.exceptions import ValidationError, SchemaError
 from fastapi import HTTPException
@@ -49,7 +50,7 @@ def _generate_json_schema(form_schema: list) -> dict:
 class StoreContactService(BaseService):
     async def get_by_store_and_categories(self, store_id, categories=None):
         return await self.crud.get_by_store_and_categories(store_id, categories)
-    async def get_all(self, *, skip: int = 0, limit: int = 100, payload=None, prefetch_fields=None, order_by=None) -> list:
+    async def get_all(self, *, skip: int = 0, limit: Optional[int] = None, payload=None, prefetch_fields=None, order_by=None) -> list:
         # Always order by created_at DESC unless overridden
         order = order_by if order_by else ["-created_at"]
         return await self.crud.get_all(skip=skip, limit=limit, payload=payload or {}, prefetch_fields=prefetch_fields, order_by=order)

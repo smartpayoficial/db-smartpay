@@ -19,7 +19,7 @@ class UserService(BaseService):
     async def get_by_email(self, *, email: str) -> Optional[User]:
         return await self.crud.get_by_email(email=email)
         
-    async def get_all_with_filter(self, q_filter: Q, *, payload: Dict[str, Any] = None, skip: int = 0, limit: int = 100) -> List[User]:
+    async def get_all_with_filter(self, q_filter: Q, *, payload: Dict[str, Any] = None, skip: int = 0, limit: Optional[int] = None) -> List[User]:
         """Obtiene usuarios aplicando un filtro Q de Tortoise ORM además de los filtros regulares."""
         return await self.crud.get_all_with_filter(q_filter=q_filter, payload=payload, skip=skip, limit=limit)
 

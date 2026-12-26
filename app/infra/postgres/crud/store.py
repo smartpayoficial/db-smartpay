@@ -1,7 +1,7 @@
 from typing import List, Optional, Dict, Any
 from uuid import UUID
 
-from app.infra.postgres.crud.base import CRUDBase
+from app.infra.postgres.crud.base import CRUDBase, paginate
 from app.infra.postgres.models.store import Store
 from app.schemas.store import StoreCreate, StoreUpdate, StoreDB
 from typing import Optional
@@ -27,7 +27,7 @@ class CRUDStore(CRUDBase[Store, StoreCreate, StoreUpdate]):
 
         return StoreDB.parse_obj(store_dict)
 
-    async def get_all_with_country(self, *, skip: int = 0, limit: int = 100, payload: Dict[str, Any] = {}, admin_id: Optional[UUID] = None) -> List[StoreDB]:
+    async def get_all_with_country(self, *, skip: int = 0, limit: Optional[int] = None, payload: Dict[str, Any] = {}, admin_id: Optional[UUID] = None) -> List[StoreDB]:
         """
         Retrieve all stores with country information.
         """
@@ -35,18 +35,16 @@ class CRUDStore(CRUDBase[Store, StoreCreate, StoreUpdate]):
             'admin', 
             'country', 
             'contacts__account_type'  # ✅ Agregar account_type también
-        ).offset(skip).limit(limit)
+        ).order_by('created_at', 'id')
         
         if admin_id:
             query = query.filter(admin_id=admin_id)
         
-        stores = await query
+        stores = await paginate(query, skip, limit)
         
         # Convertir contacts de ReverseRelation a lista para cada store
         for store in stores:
-            if store.contacts:
-                contacts_list = await store.contacts.all()
-                store.__dict__['contacts'] = contacts_list
+            store.__dict__['contacts'] = list(store.contacts)
         
         return [StoreDB.from_orm(store) for store in stores]
 

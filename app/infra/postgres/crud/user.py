@@ -2,7 +2,7 @@ from typing import Any, Dict, List, Optional
 
 from tortoise.expressions import Q
 
-from app.infra.postgres.crud.base import CRUDBase
+from app.infra.postgres.crud.base import CRUDBase, paginate
 from app.infra.postgres.models import Store, User
 from app.schemas.user import UserCreate, UserUpdate
 from uuid import UUID
@@ -35,7 +35,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         *,
         filters: Optional[Dict[str, Any]] = None,
         skip: int = 0,
-        limit: int = 100,
+        limit: Optional[int] = None,
         order_by: Optional[List[str]] = None,
     ) -> List[User]:
         """
@@ -62,13 +62,12 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         elif hasattr(self.model, "initial_date"):
             query = query.order_by("-initial_date")
 
-        users = await query.offset(skip).limit(limit).all()
+        users = await paginate(query, skip, limit)
 
         # Forzar la conversión de contacts de ReverseRelation a lista
         for user in users:
             if user.store:
-                contacts_list = await user.store.contacts.all()
-                user.store.__dict__['contacts'] = contacts_list
+                user.store.__dict__['contacts'] = list(user.store.contacts)
 
         return users
 
@@ -126,7 +125,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         q_filter: Q,
         payload: Optional[Dict[str, Any]] = None,
         skip: int = 0,
-        limit: int = 100,
+        limit: Optional[int] = None,
         order_by: Optional[List[str]] = None,
     ) -> List[User]:
         """
@@ -145,7 +144,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         elif hasattr(self.model, "initial_date"):
             query = query.order_by("-initial_date")
 
-        return await query.offset(skip).limit(limit).all()
+        return await paginate(query, skip, limit)
 
 
 crud_user = CRUDUser(model=User)

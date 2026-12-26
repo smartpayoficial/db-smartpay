@@ -8,7 +8,7 @@ from app.services.base import BaseService
 
 
 class CountryService(BaseService):
-    async def get_all(self, *, skip: int = 0, limit: int = 100, payload: Optional[Dict[str, Any]] = None, **kwargs):
+    async def get_all(self, *, skip: int = 0, limit: Optional[int] = None, payload: Optional[Dict[str, Any]] = None, **kwargs):
         """Override to ensure we get all countries"""
         import logging
         logger = logging.getLogger(__name__)

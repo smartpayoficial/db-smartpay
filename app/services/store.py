@@ -14,7 +14,7 @@ class StoreService(BaseService):
         """
         return await self.crud.get_with_country(id=id)
     
-    async def get_all_with_country(self, *, skip: int = 0, limit: int = 100, payload: Dict[str, Any] = {}) -> List[StoreDB]:
+    async def get_all_with_country(self, *, skip: int = 0, limit: Optional[int] = None, payload: Dict[str, Any] = {}) -> List[StoreDB]:
         """
         Retrieve all stores with country information.
         """

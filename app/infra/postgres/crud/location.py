@@ -1,6 +1,6 @@
 from typing import Any, List, Optional
 
-from app.infra.postgres.crud.base import CRUDBase
+from app.infra.postgres.crud.base import CRUDBase, paginate
 from app.infra.postgres.models.location import City, Country, Location, Region
 from app.schemas.location import (
     CityCreate,
@@ -19,7 +19,7 @@ class CRUDLocation(CRUDBase[Location, LocationCreate, LocationUpdate]):
         return await self.model.filter(pk=id).first()
 
     async def get_all(
-        self, payload: Optional[dict], skip: int = 0, limit: int = 100
+        self, payload: Optional[dict], skip: int = 0, limit: Optional[int] = None
     ) -> List[dict]:
         query = self.model.all()
         if payload:
@@ -28,7 +28,7 @@ class CRUDLocation(CRUDBase[Location, LocationCreate, LocationUpdate]):
         # Order by most recent
         query = query.order_by("-created_at")
 
-        return await query.offset(skip).limit(limit).values()
+        return await paginate(query, skip, limit).values()
 
     async def get_last_by_device_id(self, device_id: int) -> Optional[Location]:
         location = (

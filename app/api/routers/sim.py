@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Body, HTTPException, Path, Query, Response, status
@@ -20,7 +20,7 @@ router = APIRouter()
 )
 async def get_all_sims(
     skip: int = Query(0, ge=0, description="Number of records to skip"),
-    limit: int = Query(100, ge=1, le=1000, description="Number of records to return"),
+    limit: Optional[int] = Query(None, ge=1, description="Number of records to return"),
 ):
     return await sim_service.get_all(skip=skip, limit=limit)
 
@@ -36,7 +36,7 @@ async def get_all_sims(
 async def get_sims_by_device(
     device_id: UUID = Path(..., description="The ID of the device"),
     skip: int = Query(0, ge=0, description="Number of records to skip"),
-    limit: int = Query(100, ge=1, le=1000, description="Number of records to return"),
+    limit: Optional[int] = Query(None, ge=1, description="Number of records to return"),
 ):
     return await sim_service.get_by_device_id(
         device_id=device_id, skip=skip, limit=limit

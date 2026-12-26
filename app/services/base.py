@@ -18,7 +18,7 @@ class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         self,
         *,
         skip: int = 0,
-        limit: int = 100,
+        limit: Optional[int] = None,
         payload: Optional[Dict[str, Any]] = None,
         prefetch_fields: Optional[List[str]] = None,
         order_by: Optional[List[str]] = None,

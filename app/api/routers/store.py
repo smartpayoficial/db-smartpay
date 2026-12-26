@@ -21,7 +21,7 @@ router = APIRouter()
 )
 async def get_all_stores(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: Optional[int] = Query(None, ge=1),
     admin_id: Optional[UUID] = None,
 ):
     """Obtener todas las tiendas con información del país incluida"""
@@ -96,7 +96,7 @@ async def delete_store(
 async def get_store_users(
     store_id: UUID = Path(...),
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: Optional[int] = Query(None, ge=1),
 ):
     """Obtener todos los usuarios asociados a una tienda específica"""
     # Verificar que la tienda existe

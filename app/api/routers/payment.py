@@ -31,8 +31,8 @@ async def get_all_payments(
         None, description="Filter payments by store_id of the user"
     ),
     skip: int = Query(0, ge=0, description="Número de registros a omitir"),
-    limit: int = Query(
-        100, ge=1, le=1000, description="Número de registros a devolver"
+    limit: Optional[int] = Query(
+        None, ge=1, description="Número de registros a devolver (todos si se omite)"
     ),
 ):
     import sys
@@ -50,29 +50,9 @@ async def get_all_payments(
         if television_id:
             payload["television_id"] = television_id
 
-        # Obtener todos los pagos con los filtros básicos
-        payments = await crud_payment.get_all(skip=skip, limit=limit, payload=payload)
-
-        # Si se proporciona store_id, filtrar pagos donde el usuario o vendedor del plan pertenece a la tienda especificada
-        if store_id:
-            print(f"DEBUG: Filtering payments for store_id={store_id}", file=sys.stderr)
-            filtered_payments = []
-            for payment in payments:
-                # Verificar si el pago tiene un plan con usuario o vendedor asociado a la tienda
-                if payment.plan and (
-                    (payment.plan.user and payment.plan.user.store_id == store_id)
-                    or (
-                        payment.plan.vendor and payment.plan.vendor.store_id == store_id
-                    )
-                ):
-                    filtered_payments.append(payment)
-
-            # Debug output
-            print(
-                f"DEBUG: Filtered - Found {len(filtered_payments)} payments for store_id={store_id}",
-                file=sys.stderr,
-            )
-            payments = filtered_payments
+        payments = await crud_payment.get_all(
+            skip=skip, limit=limit, payload=payload, store_id=store_id
+        )
 
         # Format the response
         payment_list = []

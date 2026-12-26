@@ -1,6 +1,6 @@
 from typing import Any, Dict, List, Optional
 
-from app.infra.postgres.crud.base import CRUDBase
+from app.infra.postgres.crud.base import CRUDBase, paginate
 from app.infra.postgres.models.television import Television
 from app.schemas.television import TelevisionCreate, TelevisionUpdate
 
@@ -17,7 +17,7 @@ class CRUDTelevision(CRUDBase[Television, TelevisionCreate, TelevisionUpdate]):
         *,
         filters: Optional[Dict[str, Any]] = None,
         skip: int = 0,
-        limit: int = 100
+        limit: Optional[int] = None
     ) -> List[Television]:
         query = self.model.all().prefetch_related("enrolment__user")
         if filters:
@@ -27,7 +27,7 @@ class CRUDTelevision(CRUDBase[Television, TelevisionCreate, TelevisionUpdate]):
             if "user_id" in filters:
                 filters["enrolment__user__user_id"] = filters.pop("user_id")
             query = query.filter(**filters)
-        results = await query.offset(skip).limit(limit)
+        results = await paginate(query, skip, limit)
         return results
 
 

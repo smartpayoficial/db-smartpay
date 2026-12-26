@@ -9,6 +9,9 @@ from app.services.location import location_service
 
 router = APIRouter()
 
+# La tabla location supera los 800.000 registros: nunca devolverla completa
+DEFAULT_LIMIT = 100
+
 
 @router.get(
     "/",
@@ -24,7 +27,7 @@ async def get_all_locations(
         payload["device_id"] = device_id
     if television_id:
         payload["television_id"] = television_id
-    locations = await location_service.get_all(payload=payload)
+    locations = await location_service.get_all(payload=payload, limit=DEFAULT_LIMIT)
     return locations
 
 

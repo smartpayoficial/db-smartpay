@@ -1,6 +1,6 @@
 from typing import Any, Dict, List, Optional
 
-from app.infra.postgres.crud.base import CRUDBase
+from app.infra.postgres.crud.base import CRUDBase, paginate
 from app.infra.postgres.models.device import Device
 from app.schemas.device import DeviceCreate, DeviceUpdate
 
@@ -21,7 +21,7 @@ class CRUDDevice(CRUDBase[Device, DeviceCreate, DeviceUpdate]):
         *,
         filters: Optional[Dict[str, Any]] = None,
         skip: int = 0,
-        limit: int = 100
+        limit: Optional[int] = None
     ) -> List[Device]:
         query = self.model.all().prefetch_related("enrolment__user")
         if filters:
@@ -31,7 +31,7 @@ class CRUDDevice(CRUDBase[Device, DeviceCreate, DeviceUpdate]):
             if "user_id" in filters:
                 filters["enrolment__user__user_id"] = filters.pop("user_id")
             query = query.filter(**filters)
-        results = await query.offset(skip)
+        results = await paginate(query, skip, limit)
         return results
 
     async def get_by_imei(self, imei: str) -> Optional[Device]:
